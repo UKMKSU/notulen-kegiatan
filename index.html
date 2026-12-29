@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Notulen Rapat - Puskesmas Kepulauan Seribu Utara</title>
+  <style>
+    :root {
+      --bg-page: #eef4fa;
+      --card-bg: #ffffff;
+      --card-soft: #eff6ff;
+      --border-soft: #cfe0f0;
+      --accent: #1d4ed8;
+      --accent-dark: #1e3a8a;
+      --blue-mid: #2563eb;
+      --accent-ring: rgba(37, 99, 235, 0.18);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg-page);
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text-main);
+    }
+
+    .app-layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* FORM PANEL */
+    .form-panel {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.08);
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .form-header {
+      background: var(--card-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .form-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .form-panel h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--accent-dark);
+    }
+    .form-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-group { margin-bottom: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--accent-dark);
+    }
+    input[type="text"], textarea, input[type="file"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #ffffff;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus, textarea:focus, input[type="file"]:focus {
+      outline: none;
+      border-color: var(--blue-mid);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+    .divider {
+      border: 0;
+      border-top: 1px dashed #bfdbfe;
+      margin: 14px 0;
+    }
+
+    .btn-print {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--blue-mid) 0%, var(--accent-dark) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-print:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    /* PREVIEW PAGES */
+    .preview-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 18mm 20mm;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11pt;
+      line-height: 1.4;
+      color: #000000;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 12pt;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      letter-spacing: 0.3px;
+    }
+
+    /* IDENTITAS TABLE */
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 11pt;
+    }
+    .meta-table td {
+      padding: 2px 4px;
+      vertical-align: top;
+    }
+    .meta-label { width: 135px; }
+    .meta-colon { width: 14px; text-align: center; }
+
+    .numbered-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .numbered-list li {
+      margin-bottom: 2px;
+    }
+
+    /* SECTIONS A, B, C */
+    .section-block {
+      margin-top: 14px;
+    }
+    .section-heading {
+      font-weight: 700;
+      font-size: 11pt;
+      margin-bottom: 4px;
+    }
+    .section-list {
+      margin: 0;
+      padding-left: 34px;
+    }
+    .section-list li {
+      margin-bottom: 3px;
+    }
+
+    /* TANDA TANGAN */
+    .ttd-wrapper {
+      margin-top: 28px;
+      page-break-inside: avoid;
+    }
+    .ttd-top-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      text-align: center;
+    }
+    .ttd-date {
+      margin-bottom: 2px;
+    }
+    .ttd-role {
+      min-height: 34px;
+    }
+    .ttd-space {
+      height: 62px;
+    }
+    .ttd-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      text-align: center;
+      margin-top: 4px;
+    }
+    .ttd-name {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .ttd-nip {
+      font-size: 10.5pt;
+    }
+
+    /* HALAMAN 2: DOKUMENTASI */
+    .doc-page {
+      page-break-before: always;
+      break-before: page;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1px solid #cbd5e1;
+      padding: 6px;
+      text-align: center;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-empty {
+      color: #475569;
+      font-style: italic;
+      font-size: 10.5pt;
+    }
+
+    /* PRINT STYLES */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 15mm 18mm;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+        margin: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .app-layout {
+        display: block;
+        max-width: none;
+      }
+      .preview-stack {
+        display: block;
+        gap: 0;
+      }
+      .page {
+        width: 100%;
+        min-height: auto;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .doc-page {
+        page-break-before: always;
+        break-before: page;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- PANEL FORM INPUT -->
+  <div class="form-panel no-print">
+    <div class="form-header">
+      <div class="form-badge">Format Notulensi Otomatis</div>
+      <h2>Puskesmas Kepulauan Seribu Utara</h2>
+      <p class="form-sub">Format notulen otomatis dalam bentuk A4</p>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inHari">Hari</label>
+        <input type="text" id="inHari" placeholder="Contoh: Selasa" oninput="renderAll()">
+      </div>
+      <div class="form-group">
+        <label for="inTanggal">Tanggal</label>
+        <input type="text" id="inTanggal" placeholder="Contoh: 29 Desember 2026" oninput="renderAll()">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inWaktu">Waktu</label>
+        <input type="text" id="inWaktu" placeholder="Contoh: 09.00 WIB - selesai" oninput="renderAll()">
+      </div>
+      <div class="form-group">
+        <label for="inTempat">Tempat</label>
+        <input type="text" id="inTempat" placeholder="Contoh: Aula Puskesmas" oninput="renderAll()">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="inPimpinan">Pimpinan Rapat</label>
+      <input type="text" id="inPimpinan" placeholder="Nama / Jabatan Pimpinan Rapat" oninput="renderAll()">
+    </div>
+
+    <div class="form-group">
+      <label for="inAcara">Acara</label>
+      <input type="text" id="inAcara" placeholder="Pembahasan / agenda rapat" oninput="renderAll()">
+    </div>
+
+    <div class="form-group">
+      <label for="inPeserta">Peserta Rapat</label>
+      <textarea id="inPeserta" placeholder="1 baris = 1 peserta&#10;Contoh:&#10;dr. A&#10;Ns. B" oninput="renderAll()"></textarea>
+      <div class="hint">Pisahkan tiap peserta dengan Enter (otomatis diberi nomor 1, 2, 3...).</div>
+    </div>
+
+    <div class="form-group">
+      <label for="inBahasan">A. Bahasan Rapat</label>
+      <textarea id="inBahasan" placeholder="1 baris = 1 poin bahasan" oninput="renderAll()"></textarea>
+      <div class="hint">Pisahkan tiap poin dengan Enter.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="inKesimpulan">B. Kesimpulan</label>
+      <textarea id="inKesimpulan" placeholder="1 baris = 1 poin kesimpulan" oninput="renderAll()"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="inTindakLanjut">C. Tindak Lanjut</label>
+      <textarea id="inTindakLanjut" placeholder="1 baris = 1 poin tindak lanjut" oninput="renderAll()"></textarea>
+    </div>
+
+    <hr class="divider">
+
+    <div class="form-group">
+      <label for="inKotaTanggalSurat">Kota &amp; Tanggal Surat (Kanan Atas TTD)</label>
+      <input type="text" id="inKotaTanggalSurat" value="Jakarta, " placeholder="Contoh: Jakarta, 29 Desember 2026" oninput="renderAll()">
+    </div>
+
+    <div class="form-group">
+      <label for="inJabatanAtasan">Jabatan Atasan Langsung</label>
+      <input type="text" id="inJabatanAtasan" placeholder="Contoh: Kasatpel UKM" oninput="renderAll()">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inNamaAtasan">Nama Atasan Langsung</label>
+        <input type="text" id="inNamaAtasan" placeholder="Nama lengkap" oninput="renderAll()">
+      </div>
+      <div class="form-group">
+        <label for="inNipAtasan">NIP Atasan Langsung</label>
+        <input type="text" id="inNipAtasan" placeholder="NIP" oninput="renderAll()">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inNamaNotulis">Nama Notulis</label>
+        <input type="text" id="inNamaNotulis" placeholder="Nama lengkap" oninput="renderAll()">
+      </div>
+      <div class="form-group">
+        <label for="inNipNotulis">NIP Notulis</label>
+        <input type="text" id="inNipNotulis" placeholder="NIP" oninput="renderAll()">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="inFoto">Dokumentasi Rapat (Halaman 2)</label>
+      <input type="file" id="inFoto" accept="image/*" multiple onchange="handlePhotos(event)">
+      <div class="hint">Bisa pilih beberapa foto sekaligus.</div>
+    </div>
+
+    <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <!-- PRATINJAU DUA HALAMAN -->
+  <div class="preview-stack">
+    <!-- HALAMAN 1: NOTULEN RAPAT -->
+    <div class="page">
+      <div class="doc-title">NOTULEN RAPAT</div>
+
+      <table class="meta-table">
+        <tr>
+          <td class="meta-label">Hari</td>
+          <td class="meta-colon">:</td>
+          <td id="outHari">[hari rapat]</td>
+        </tr>
+        <tr>
+          <td class="meta-label">Tanggal</td>
+          <td class="meta-colon">:</td>
+          <td id="outTanggal">[tanggal bulan tahun rapat]</td>
+        </tr>
+        <tr>
+          <td class="meta-label">Waktu</td>
+          <td class="meta-colon">:</td>
+          <td id="outWaktu">[jam rapat]</td>
+        </tr>
+        <tr>
+          <td class="meta-label">Tempat</td>
+          <td class="meta-colon">:</td>
+          <td id="outTempat">[tempat rapat]</td>
+        </tr>
+        <tr>
+          <td class="meta-label">Pimpinan Rapat</td>
+          <td class="meta-colon">:</td>
+          <td id="outPimpinan">[pimpinan rapat]</td>
+        </tr>
+        <tr>
+          <td class="meta-label">Acara</td>
+          <td class="meta-colon">:</td>
+          <td id="outAcara">[pembahasan rapat]</td>
+        </tr>
+        <tr>
+          <td class="meta-label">Peserta Rapat</td>
+          <td class="meta-colon">:</td>
+          <td id="outPeserta">
+            <ol class="numbered-list">
+              <li>Aaaaaaaaaaaaaaaa</li>
+              <li>Bbbbbbbbbbbbbbbb</li>
+              <li>Cccccccccccccccc</li>
+              <li>Dddddddddddddddd</li>
+            </ol>
+          </td>
+        </tr>
+      </table>
+
+      <div class="section-block">
+        <div class="section-heading">A. BAHASAN RAPAT</div>
+        <ol class="section-list" id="outBahasan">
+          <li>Aaaaaaaaaaaaaaaa</li>
+          <li>Bbbbbbbbbbbbbbbb</li>
+          <li>Cccccccccccccccc</li>
+          <li>Dddddddddddddddd</li>
+        </ol>
+      </div>
+
+      <div class="section-block">
+        <div class="section-heading">B. KESIMPULAN</div>
+        <ol class="section-list" id="outKesimpulan">
+          <li>Aaaaaaaaaaaaaaaa</li>
+          <li>Bbbbbbbbbbbbbbbb</li>
+          <li>Cccccccccccccccc</li>
+          <li>Dddddddddddddddd</li>
+        </ol>
+      </div>
+
+      <div class="section-block">
+        <div class="section-heading">C. TINDAK LANJUT</div>
+        <ol class="section-list" id="outTindakLanjut">
+          <li>Aaaaaaaaaaaaaaaa</li>
+          <li>Bbbbbbbbbbbbbbbb</li>
+          <li>Cccccccccccccccc</li>
+          <li>Dddddddddddddddd</li>
+        </ol>
+      </div>
+
+      <div class="ttd-wrapper">
+        <div class="ttd-top-row">
+          <div>
+            <div class="ttd-date">&nbsp;</div>
+            <div>Mengetahui,</div>
+            <div class="ttd-role" id="outJabatanAtasan">Nama Jabatan Atasan Langsung</div>
+          </div>
+          <div>
+            <div class="ttd-date" id="outKotaTanggalSurat">Jakarta, [tanggal bulan tahun surat]</div>
+            <div>Notulis</div>
+            <div class="ttd-role">&nbsp;</div>
+          </div>
+        </div>
+
+        <div class="ttd-space"></div>
+
+        <div class="ttd-bottom-row">
+          <div>
+            <div class="ttd-name" id="outNamaAtasan">[nama atasan langsung notulis]</div>
+            <div class="ttd-nip" id="outNipAtasan">NIP [NIP atasan langsung notulis]</div>
+          </div>
+          <div>
+            <div class="ttd-name" id="outNamaNotulis">[nama notulis]</div>
+            <div class="ttd-nip" id="outNipNotulis">NIP [NIP notulis]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN 2: DOKUMENTASI RAPAT -->
+    <div class="page doc-page">
+      <div class="doc-title">DOKUMENTASI RAPAT</div>
+      <div id="photoContainer" class="photo-empty">
+        *dimohon untuk memasukkan foto selama rapat berlangsung
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function linesToList(text, fallbackItems, listClass) {
+    const lines = text
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => line.length > 0);
+
+    const items = lines.length > 0 ? lines : fallbackItems;
+    const lis = items.map(item => `<li>${escapeHtml(item)}</li>`).join('');
+    return `<ol class="${listClass}">${lis}</ol>`;
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderAll() {
+    const val = id => document.getElementById(id).value;
+
+    document.getElementById('outHari').textContent = val('inHari').trim() || '[hari rapat]';
+    document.getElementById('outTanggal').textContent = val('inTanggal').trim() || '[tanggal bulan tahun rapat]';
+    document.getElementById('outWaktu').textContent = val('inWaktu').trim() || '[jam rapat]';
+    document.getElementById('outTempat').textContent = val('inTempat').trim() || '[tempat rapat]';
+    document.getElementById('outPimpinan').textContent = val('inPimpinan').trim() || '[pimpinan rapat]';
+    document.getElementById('outAcara').textContent = val('inAcara').trim() || '[pembahasan rapat]';
+
+    const defaultSample = [
+      'Aaaaaaaaaaaaaaaa',
+      'Bbbbbbbbbbbbbbbb',
+      'Cccccccccccccccc',
+      'Dddddddddddddddd'
+    ];
+
+    document.getElementById('outPeserta').innerHTML = linesToList(val('inPeserta'), defaultSample, 'numbered-list');
+    document.getElementById('outBahasan').innerHTML = linesToList(val('inBahasan'), defaultSample, 'section-list');
+    document.getElementById('outKesimpulan').innerHTML = linesToList(val('inKesimpulan'), defaultSample, 'section-list');
+    document.getElementById('outTindakLanjut').innerHTML = linesToList(val('inTindakLanjut'), defaultSample, 'section-list');
+
+    const kotaTgl = val('inKotaTanggalSurat').trim();
+    document.getElementById('outKotaTanggalSurat').textContent =
+      kotaTgl && kotaTgl !== 'Jakarta,' ? kotaTgl : 'Jakarta, [tanggal bulan tahun surat]';
+
+    document.getElementById('outJabatanAtasan').textContent =
+      val('inJabatanAtasan').trim() || 'Nama Jabatan Atasan Langsung';
+
+    document.getElementById('outNamaAtasan').textContent =
+      val('inNamaAtasan').trim() || '[nama atasan langsung notulis]';
+
+    const nipAtasan = val('inNipAtasan').trim();
+    document.getElementById('outNipAtasan').textContent =
+      nipAtasan ? `NIP ${nipAtasan}` : 'NIP [NIP atasan langsung notulis]';
+
+    document.getElementById('outNamaNotulis').textContent =
+      val('inNamaNotulis').trim() || '[nama notulis]';
+
+    const nipNotulis = val('inNipNotulis').trim();
+    document.getElementById('outNipNotulis').textContent =
+      nipNotulis ? `NIP ${nipNotulis}` : 'NIP [NIP notulis]';
+  }
+
+  function handlePhotos(event) {
+    const files = Array.from(event.target.files || []);
+    const container = document.getElementById('photoContainer');
+
+    if (files.length === 0) {
+      container.className = 'photo-empty';
+      container.innerHTML = '*dimohon untuk memasukkan foto selama rapat berlangsung';
+      return;
+    }
+
+    container.className = 'photo-grid';
+    container.innerHTML = '';
+
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.alt = file.name;
+        card.appendChild(img);
+        container.appendChild(card);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  renderAll();
+</script>
+
+</body>
+</html>
